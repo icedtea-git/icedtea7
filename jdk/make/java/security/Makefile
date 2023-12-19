@@ -64,6 +64,9 @@ endif # NOT_SOLARIS
 
 PROPS_BUILD = $(LIBDIR)/security/java.security
 
+PKCS11_CONFIG_SRC = $(TOPDIR)/src/share/lib/security/nss.cfg
+PKCS11_CONFIG_BUILD = $(LIBDIR)/security/nss.cfg
+
 POLICY_SRC =	$(TOPDIR)/src/share/lib/security/java.policy
 POLICY_BUILD = $(LIBDIR)/security/java.policy
 
@@ -91,7 +94,7 @@ CRYPTOLEVEL_JARFILE = $(BUILDTOOLJARDIR)/cryptolevel.jar
 include $(BUILDDIR)/common/Rules.gmk
 
 ifdef OPENJDK
-build: properties policy cacerts blacklisted-certs
+build: properties pkcs11config policy cacerts blacklisted-certs
 else
 build: properties policy cacerts blacklist blacklisted-certs trustedlibs
 endif
@@ -99,6 +102,8 @@ endif
 install: all
 
 properties: classes  $(PROPS_BUILD)
+
+pkcs11config: classes  $(PKCS11_CONFIG_BUILD)
 
 policy: classes  $(POLICY_BUILD)
 
@@ -120,6 +125,9 @@ ifeq ($(UNLIMITED_CRYPTO), true)
 	  $(MV) $@.tmp2 $@.tmp
 endif
 	$(MV) $@.tmp $@
+
+$(PKCS11_CONFIG_BUILD): $(PKCS11_CONFIG_SRC)
+	$(install-file)
 
 $(POLICY_BUILD): $(POLICY_SRC)
 	$(install-file)
@@ -147,7 +155,7 @@ $(TRUSTEDLIBS_BUILD): $(TRUSTEDLIBS_SRC)
 
 clean clobber:: .delete.classlist
 	$(RM) -r $(CLASSBINDIR)/java/security
-	$(RM) $(PROPS_BUILD) $(POLICY_BUILD) $(CACERTS_BUILD) $(BLACKLIST_BUILD) \
+	$(RM) $(PROPS_BUILD) $(POLICY_BUILD) $(PKCS11_CONFIG_BUILD) $(CACERTS_BUILD) $(BLACKLIST_BUILD) \
 	      $(BLACKLISTED_CERTS_BUILD) $(TRUSTEDLIBS_BUILD)
 
 # Additional Rule for building sun.security.util

@@ -88,12 +88,24 @@ vpath %.c $(PLATFORM_SRC)/native/sun/net/dns $(PLATFORM_SRC)/native/sun/net/www/
     $(PLATFORM_SRC)/native/sun/net/sdp $(PLATFORM_SRC)/native/sun/net/spi \
     $(PLATFORM_SRC)/native/sun/net
 
+ifneq ($(SYSTEM_GCONF), true)
+  vpath %.c	$(PLATFORM_SRC)/native/common/deps/gconf2
+endif
+
+ifneq ($(SYSTEM_GIO)$(SYSTEM_GSETTINGS), truetrue)
+  vpath %.c     $(PLATFORM_SRC)/native/common/deps/glib2
+endif
+
 #
 # Include rules
 #
 include $(BUILDDIR)/common/Mapfile-vers.gmk
 
 include $(BUILDDIR)/common/Library.gmk
+
+ifeq ($(NATIVE_SUPPORT_DEBUG), true)
+  OTHER_CFLAGS += -DNATIVE_SUPPORT_DEBUG
+endif
 
 ifeq ($(PLATFORM), macosx)
 ifdef DONT_ENABLE_IPV6
@@ -106,12 +118,28 @@ ifeq ($(PLATFORM), windows)
                  secur32.lib iphlpapi.lib delayimp.lib \
                  /DELAYLOAD:secur32.dll /DELAYLOAD:iphlpapi.dll
 else
-  OTHER_LDLIBS = $(LIBSOCKET) $(LIBNSL) $(LIBDL) $(JVMLIB)
+  OTHER_LDLIBS = $(LIBSOCKET) $(LIBNSL) $(JVMLIB)
 endif
 ifeq ($(PLATFORM), linux)
   OTHER_LDLIBS += -lpthread
 endif
 endif # PLATFORM
+
+ifeq ($(SYSTEM_GCONF), true)
+  OTHER_LDLIBS += $(GCONF_LIBS) $(GOBJECT_LIBS)
+  CPPFLAGS += $(GCONF_CFLAGS) $(GOBJECT_CFLAGS) -DUSE_SYSTEM_GCONF
+else
+  CPPFLAGS += -I$(PLATFORM_SRC)/native/common/deps/gconf2 -I$(PLATFORM_SRC)/native/common/deps/glib2
+  OTHER_LDLIBS += $(LIBDL)
+endif
+
+ifeq ($(SYSTEM_GIO)$(SYSTEM_GSETTINGS), truetrue)
+  OTHER_LDLIBS += $(GIO_LIBS)
+  CPPFLAGS += $(GIO_CFLAGS) -DUSE_SYSTEM_GIO -DUSE_SYSTEM_GSETTINGS
+else
+  CPPFLAGS += -I$(PLATFORM_SRC)/native/common/deps/glib2
+  OTHER_LDLIBS += $(LIBDL)
+endif
 
 CLASSES.export += java.lang.Integer java.io.FileDescriptor java.net.InetAddressImplFactory java.net.Inet4AddressImpl java.net.Inet6AddressImpl
 

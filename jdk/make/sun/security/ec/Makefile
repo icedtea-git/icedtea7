@@ -136,6 +136,10 @@ NATIVE_ECC_AVAILABLE := $(shell \
 	$(ECHO) false; \
     fi)
 
+ifeq ($(SYSTEM_NSS),true)
+NATIVE_ECC_AVAILABLE = true
+endif
+
 ifeq ($(NATIVE_ECC_AVAILABLE), true)
 
   LIBRARY = sunec
@@ -146,7 +150,8 @@ ifeq ($(NATIVE_ECC_AVAILABLE), true)
   FILES_export = \
       $(PKGDIR)/ECDHKeyAgreement.java \
       $(PKGDIR)/ECDSASignature.java \
-      $(PKGDIR)/ECKeyPairGenerator.java
+      $(PKGDIR)/ECKeyPairGenerator.java \
+      $(PKGDIR)/SunEC.java
 
   JAVAHFLAGS = -bootclasspath \
     "$(CLASSDESTDIR)$(CLASSPATH_SEPARATOR)$(CLASSBINDIR)$(JCE_PATH)"
@@ -154,7 +159,9 @@ ifeq ($(NATIVE_ECC_AVAILABLE), true)
   #
   # C and C++ files
   #
+ifneq ($(SYSTEM_NSS),true)
   include FILES_c.gmk
+endif
 
   FILES_cpp = ECC_JNI.cpp
 
@@ -167,25 +174,36 @@ ifeq ($(NATIVE_ECC_AVAILABLE), true)
   #
   vpath %.cpp $(SHARE_SRC)/native/$(PKGDIR)
 
+ifneq ($(SYSTEM_NSS),true)
   vpath %.c $(SHARE_SRC)/native/$(PKGDIR)/impl
+endif
 
   #
   # Find include files
   #
+ifeq ($(SYSTEM_NSS),true)
+  OTHER_INCLUDES += $(NSS_CFLAGS) -DSYSTEM_NSS -DNSS_ENABLE_ECC
+else
   OTHER_INCLUDES += -I$(SHARE_SRC)/native/$(PKGDIR)/impl
+endif
 
   #
   # Compiler flags
   #
-  OTHER_CFLAGS += -DMP_API_COMPATIBLE -DNSS_ECC_MORE_THAN_SUITE_B
+  OTHER_CFLAGS += -DMP_API_COMPATIBLE
+ifneq ($(ECC_JUST_SUITE_B),true)
+OTHER_CFLAGS += -DNSS_ECC_MORE_THAN_SUITE_B
+endif
 
   #
   # Libraries to link
   #
-  ifeq ($(PLATFORM), windows)
-    OTHER_LDLIBS += $(JVMLIB)
-  else
-    OTHER_LDLIBS = $(LIBDL) $(JVMLIB) $(LIBCXX)
+  ifneq ($(PLATFORM), windows)
+    OTHER_LDLIBS = $(LIBCXX)
+  endif
+
+  ifeq ($(SYSTEM_NSS), true)
+    OTHER_LDLIBS += $(NSS_LIBS)
   endif
 
   include $(BUILDDIR)/common/Mapfile-vers.gmk

@@ -116,7 +116,7 @@ $(FILES_genout_extcs): \
 	$(BOOT_JAVA_CMD) -jar $(CHARSETMAPPING_JARFILE) $(GENCSDATASRC) $(GENCSEXT) dbcs
 
 # no compression unless requested
-ifndef COMPRESS_JARS
+ifneq ($(COMPRESS_JARS), true)
   CREATE_JAR_OPTS_NOMANIFEST = cf0
 else
   CREATE_JAR_OPTS_NOMANIFEST = cf

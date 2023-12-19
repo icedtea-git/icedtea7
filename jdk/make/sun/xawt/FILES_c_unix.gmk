@@ -76,10 +76,27 @@ FILES_c = \
 	debug_trace.c \
 	debug_util.c \
 	awt_Plugin.c \
-	gtk2_interface.c \
-        swing_GTKEngine.c \
-        swing_GTKStyle.c \
+	gtk2_interface_check.c \
         rect.c \
-	sun_awt_X11_GtkFileDialogPeer.c \
 	XRSurfaceData.c \
 	XRBackendNative.c
+
+ifneq ($(SYSTEM_GTK), true)
+FILES_c += \
+	gtk_fp_check.c
+endif
+
+ifneq ($(SYSTEM_CUPS), true)
+FILES_c += \
+	cups_fp.c
+endif
+
+ifneq ($(SYSTEM_FONTCONFIG), true)
+FILES_c += \
+	fontconfig_fp.c
+endif
+
+ifneq ($(SYSTEM_GIO), true)
+FILES_c += \
+	gio_fp.c
+endif

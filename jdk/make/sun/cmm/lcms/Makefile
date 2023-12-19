@@ -1,5 +1,6 @@
 #
 # Copyright (c) 2007, 2011, Oracle and/or its affiliates. All rights reserved.
+# Copyright 2011 Red Hat, Inc.
 # DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
 #
 # This code is free software; you can redistribute it and/or modify it
@@ -25,7 +26,7 @@
 
 BUILDDIR = ../../..
 PACKAGE = sun.java2d.cmm.lcms
-LIBRARY = lcms
+LIBRARY = javalcms
 PRODUCT = sun
 
 # Use highest level of optimization on this library
@@ -104,6 +105,11 @@ endif
 CPPFLAGS += -DCMS_DONT_USE_FAST_FLOOR
 CPPFLAGS += -I$(SHARE_SRC)/native/sun/java2d \
             -I$(SHARE_SRC)/native/sun/awt/debug
+endif
+
+ifeq ($(SYSTEM_LCMS),true)
+  CPPFLAGS += $(LCMS_CFLAGS)
+  OTHER_LDLIBS += $(LCMS_LIBS)
 endif
 
 ifeq ($(CC_VERSION), llvm)

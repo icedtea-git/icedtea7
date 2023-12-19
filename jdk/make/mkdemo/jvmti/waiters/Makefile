@@ -41,3 +41,7 @@ DEMO_OBJECTS = agent_util.$(OBJECT_SUFFIX)
 #
 include $(BUILDDIR)/common/Demo.gmk
 
+# Turn off aliasing with GCC
+ifeq ($(PLATFORM), linux)
+  CXXFLAGS += -fno-strict-aliasing
+endif

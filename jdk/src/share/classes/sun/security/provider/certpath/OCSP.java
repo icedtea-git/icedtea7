@@ -43,6 +43,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import sun.misc.IOUtils;
 import sun.security.action.GetIntegerAction;
 import sun.security.util.Debug;
 import sun.security.validator.Validator;
@@ -53,6 +54,8 @@ import sun.security.x509.GeneralNameInterface;
 import sun.security.x509.PKIXExtensions;
 import sun.security.x509.URIName;
 import sun.security.x509.X509CertImpl;
+
+import static sun.security.provider.certpath.OCSPResponse.*;
 
 /**
  * This is a class that checks the revocation status of a certificate(s) using
@@ -254,22 +257,7 @@ public final class OCSP {
             }
             in = con.getInputStream();
             int contentLength = con.getContentLength();
-            if (contentLength == -1) {
-                contentLength = Integer.MAX_VALUE;
-            }
-            response = new byte[contentLength > 2048 ? 2048 : contentLength];
-            int total = 0;
-            while (total < contentLength) {
-                int count = in.read(response, total, response.length - total);
-                if (count < 0)
-                    break;
-
-                total += count;
-                if (total >= response.length && total < contentLength) {
-                    response = Arrays.copyOf(response, total * 2);
-                }
-            }
-            response = Arrays.copyOf(response, total);
+            response = IOUtils.readFully(in, contentLength, false);
         } finally {
             if (in != null) {
                 try {

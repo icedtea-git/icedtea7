@@ -34,7 +34,11 @@
 #include "libproc_md.h"
 #endif
 
-#include <linux/ptrace.h>
+#include <sys/ptrace.h>
+
+#if defined(aarch64)
+#include "asm/ptrace.h"
+#endif
 
 /************************************************************************************
 
@@ -70,6 +74,9 @@ combination of ptrace and /proc calls.
 
 #if defined(sparc) || defined(sparcv9) || defined(ppc64)
 #define user_regs_struct  pt_regs
+#endif
+#if defined(aarch64)
+#define user_regs_struct user_pt_regs
 #endif
 
 // This C bool type must be int for compatibility with Linux calls and

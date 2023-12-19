@@ -24,6 +24,7 @@
 /* @test
  * @bug 6844313
  * @summary Unit test for java.nio.file.FileTime
+ * @key randomness
  */
 
 import java.nio.file.attribute.FileTime;

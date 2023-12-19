@@ -26,6 +26,7 @@
  *      4979017 4979028 4979031 5030267 6222207
  * @summary Test the operation of the methods of BitSet class
  * @author Mike McCloskey, Martin Buchholz
+ * @key randomness
  */
 
 import java.util.*;

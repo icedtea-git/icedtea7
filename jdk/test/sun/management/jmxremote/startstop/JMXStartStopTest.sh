@@ -26,6 +26,7 @@
 # @build JMXStartStopTest JMXStartStopDoSomething
 # @run shell JMXStartStopTest.sh --jtreg --no-compile
 # @summary No word Failed expected in the test output
+# @key randomness
 
 _verbose=no
 _server=no

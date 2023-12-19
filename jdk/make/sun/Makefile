@@ -55,7 +55,7 @@ ifneq ($(PLATFORM), windows)
     endif
   endif
   HEADLESS_SUBDIR = headless
-  XAWT_SUBDIR     = xawt
+  XAWT_SUBDIR     = xawt gtk
 endif
 
 ifeq ($(PLATFORM), macosx)

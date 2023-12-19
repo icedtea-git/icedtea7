@@ -103,12 +103,18 @@ endif # PLATFORM
 #
 vpath %.c   $(SHARE_SRC)/native/$(PKGDIR)/splashscreen
 vpath %.c   $(SHARE_SRC)/native/$(PKGDIR)
-vpath %.c   $(SHARE_SRC)/native/$(PKGDIR)/giflib
+ifneq ($(SYSTEM_GIF), true)
+  vpath %.c   $(SHARE_SRC)/native/$(PKGDIR)/giflib
+endif
 ifneq ($(SYSTEM_ZLIB),true)
   vpath %.c   $(SHARE_SRC)/native/java/util/zip/zlib
 endif
-vpath %.c   $(SHARE_SRC)/native/$(PKGDIR)/libpng
-vpath %.c   $(SHARE_SRC)/native/$(PKGDIR)/image/jpeg
+ifneq ($(SYSTEM_PNG), true)
+  vpath %.c   $(SHARE_SRC)/native/$(PKGDIR)/libpng
+endif
+ifneq ($(SYSTEM_JPEG), true)
+  vpath %.c   $(SHARE_SRC)/native/$(PKGDIR)/image/jpeg/jpeg-6b
+endif
 ifneq ($(PLATFORM), macosx)
   vpath %.c   $(PLATFORM_SRC)/native/$(PKGDIR)/splashscreen
 else
@@ -122,12 +128,33 @@ else
   CPPFLAGS += $(call NativeSrcDirList,-I,/native/sun/osxapp)
 endif
 CPPFLAGS += -I$(SHARE_SRC)/native/$(PKGDIR)/splashscreen
-CPPFLAGS += -I$(SHARE_SRC)/native/$(PKGDIR)/image/jpeg
+
 ifneq ($(SYSTEM_ZLIB),true)
   CPPFLAGS += -I$(SHARE_SRC)/native/java/util/zip/zlib
 else
   OTHER_CFLAGS += $(ZLIB_CFLAGS)
   OTHER_LDLIBS += $(ZLIB_LIBS)
+endif
+
+ifeq ($(SYSTEM_JPEG), true)
+  CPPFLAGS += $(JPEG_CFLAGS)
+  OTHER_LDLIBS += $(JPEG_LIBS)
+else
+  CPPFLAGS += -I$(SHARE_SRC)/native/$(PKGDIR)/image/jpeg/jpeg-6b
+endif
+
+ifeq ($(SYSTEM_PNG), true)
+  CPPFLAGS += $(PNG_CFLAGS)
+  OTHER_LDLIBS += $(PNG_LIBS)
+else
+  CPPFLAGS += -I$(SHARE_SRC)/native/$(PKGDIR)/libpng
+endif
+
+ifeq ($(SYSTEM_GIF), true)
+  CPPFLAGS += $(GIF_CFLAGS)
+  OTHER_LDLIBS += $(GIF_LIBS)
+else
+  CPPFLAGS += -I$(SHARE_SRC)/native/$(PKGDIR)/giflib
 endif
 
 # Shun the less than portable MMX assembly code in pnggccrd.c,

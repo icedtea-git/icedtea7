@@ -55,8 +55,14 @@ vpath %.c \
 #
 OTHER_INCLUDES += \
   -I$(SHARE_SRC)/native/sun/security/smartcardio \
-  -I$(PLATFORM_SRC)/native/sun/security/smartcardio \
+  -I$(PLATFORM_SRC)/native/sun/security/smartcardio
+
+ifeq ($(SYSTEM_PCSC), true)
+OTHER_INCLUDES += $(PCSC_CFLAGS)
+else
+OTHER_INCLUDES += \
   -I$(PLATFORM_SRC)/native/sun/security/smartcardio/MUSCLE
+endif
 
 #
 # Rules
@@ -73,8 +79,13 @@ include $(BUILDDIR)/common/Library.gmk
 # Libraries to link
 #
 ifeq ($(PLATFORM), windows)
-  OTHER_LDLIBS = $(JVMLIB) winscard.lib
+  OTHER_LDLIBS = winscard.lib
 else
-  OTHER_LDLIBS = $(LIBDL) $(JVMLIB)
+ifeq ($(SYSTEM_PCSC), true)
+  OTHER_LDLIBS = $(PCSC_LIBS)
+  OTHER_CFLAGS = -DUSE_SYSTEM_PCSC
+else
+  OTHER_LDLIBS = $(LIBDL)
   OTHER_CFLAGS = -D__sun_jdk
+endif
 endif

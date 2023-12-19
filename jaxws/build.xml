@@ -135,9 +135,15 @@
     <target name="compile"
 	    depends="init">
         <mkdir dir="${build.classes.dir}"/>
-        <javac 
-	     includeAntRuntime="false" 
-	     classpath="${build.classes.dir}:${tools.jar}"
+	<!-- 
+	  It seems that the 'includeAntRuntime' and 'includeJavaRuntime' arguments are ignored if 
+	  we use fork=true. This leads to the problem that we end up using classes from the botstrapping
+	  JDK's class path which may be incompatible with the JAXP/JAXWS classes we are currently building. 
+	  To fix this problem we prepend the newly created JAXP/JAXWS classes to javac's boot class path
+	-->
+        <javac
+	     includeAntRuntime="false"
+	     classpath="${jaxp.classes.dir}:${build.classes.dir}:${tools.jar}"
 	     fork="true"
              destdir="${build.classes.dir}"
              memoryInitialSize="${javac.memoryInitialSize}"
@@ -145,7 +151,7 @@
              source="${javac.source}"
 	     debug="${javac.debug}"
              target="${javac.target}">
-            <compilerarg value="-J-Xbootclasspath/p:${javac.jar}"/>
+            <compilerarg value="-J-Xbootclasspath/p:${javac.jar}:${jaxp.classes.dir}:${build.classes.dir}"/>
             <compilerarg line="${javac.version.opt} ${javac.lint.opts} ${javac.no.jdk.warnings}"/>
             <src refid="src.dir.id"/>
         </javac>

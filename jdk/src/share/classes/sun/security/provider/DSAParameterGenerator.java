@@ -38,6 +38,7 @@ import java.security.ProviderException;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.InvalidParameterSpecException;
 import java.security.spec.DSAParameterSpec;
+import sun.security.spec.DSAGenParameterSpec;
 
 import sun.security.spec.DSAGenParameterSpec;
 

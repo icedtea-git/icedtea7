@@ -123,7 +123,11 @@ else
   ifeq ($(PLATFORM), linux)
     LDFLAGS += $(LDFLAG_Z_ORIGIN)
     LDFLAGS += -Wl,--allow-shlib-undefined
-    LDFLAGS += -Wl,-rpath -Wl,\$$ORIGIN/jli
+    ifneq ($(INSTALL_LOCATION),)
+      LDFLAGS += -Wl,-rpath -Wl,\$$ORIGIN/jli:$(INSTALL_LOCATION)/jre/lib/$(LIBARCH)/jli
+    else
+      LDFLAGS += -Wl,-rpath -Wl,\$$ORIGIN/jli
+    endif
   endif
 endif
 endif

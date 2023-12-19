@@ -30,6 +30,7 @@
  * @author  Martin Buchholz
  * @run main MOAT
  * @run main/othervm -XX:+AggressiveOpts MOAT
+ * @key randomness
  */
 
 /* Mother Of All (Collection) Tests

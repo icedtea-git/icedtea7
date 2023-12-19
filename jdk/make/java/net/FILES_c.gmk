@@ -24,7 +24,6 @@
 #
 
 FILES_c = \
-        AbstractPlainDatagramSocketImpl.c \
         DatagramPacket.c \
         ExtendedOptionsImpl.c \
         InetAddress.c \
@@ -64,3 +63,10 @@ else
     FILES_c += PlainDatagramSocketImpl.c
 endif
 
+ifneq ($(SYSTEM_GCONF), true)
+   FILES_c += gconf_fp.c
+endif
+
+ifneq ($(SYSTEM_GIO)$(SYSTEM_GSETTINGS), truetrue)
+   FILES_c += gio_fp.c
+endif

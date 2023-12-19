@@ -72,7 +72,6 @@ FILES_c = \
 	GC.c \
 	NativeAccessors.c \
 	Reflection.c \
-	Bits.c \
 	AtomicLong.c \
 	Version.c \
 	VM.c \

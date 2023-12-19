@@ -64,7 +64,9 @@ endif # JAVASE_EMBEDDED
 ifeq ($(ZERO_BUILD), )
 # NIO Platform specific source file location
 ifdef CROSS_COMPILE_ARCH
-  NIO_PLATFORM_CLASSES_ROOT_DIR = $(CLOSED_PLATFORM_SRC)/classes/
+  ifndef OPENJDK
+    NIO_PLATFORM_CLASSES_ROOT_DIR = $(CLOSED_PLATFORM_SRC)/classes/
+  endif
 endif
 
 # For ARM sflt we need to link to a library with improved FP accuracy

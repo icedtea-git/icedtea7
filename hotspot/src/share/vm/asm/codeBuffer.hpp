@@ -94,7 +94,7 @@ class CodeSection VALUE_OBJ_CLASS_SPEC {
   bool        _locs_own;        // did I allocate the locs myself?
   bool        _frozen;          // no more expansion of this section
   bool        _scratch_emit;    // buffer is used for scratch emit, don't relocate!
-  char        _index;           // my section number (SECT_INST, etc.)
+  signed char _index;           // my section number (SECT_INST, etc.)
   CodeBuffer* _outer;           // enclosing CodeBuffer
 
   // (Note:  _locs_point used to be called _last_reloc_offset.)
@@ -569,6 +569,9 @@ class CodeBuffer: public StackObj {
   // The following header contains architecture-specific implementations
 #ifdef TARGET_ARCH_x86
 # include "codeBuffer_x86.hpp"
+#endif
+#ifdef TARGET_ARCH_aarch64
+# include "codeBuffer_aarch64.hpp"
 #endif
 #ifdef TARGET_ARCH_sparc
 # include "codeBuffer_sparc.hpp"

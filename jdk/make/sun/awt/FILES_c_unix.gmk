@@ -229,3 +229,13 @@ FILES_NO_MOTIF_c = \
         GLXSurfaceData.c \
         AccelGlyphCache.c \
 	CUPSfuncs.c
+
+ifneq ($(SYSTEM_CUPS), true)
+FILES_NO_MOTIF_c += \
+	cups_fp.c
+endif
+
+ifneq ($(SYSTEM_FONTCONFIG), true)
+FILES_NO_MOTIF_c += \
+	fontconfig_fp.c
+endif

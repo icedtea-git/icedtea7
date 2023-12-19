@@ -45,13 +45,6 @@ endif
 include $(BUILDDIR)/common/Defs.gmk
 
 #
-# Created without -z defs on linux
-#
-ifeq ($(PLATFORM), linux)
-  LDFLAGS_DEFS_OPTION =
-endif
-
-#
 # Files
 #
 
@@ -112,6 +105,11 @@ else
 endif
 endif
 
+# Turn on infinality rendering support when requested
+ifeq ($(IMPROVED_FONT_RENDERING),true)
+  OTHER_CFLAGS += $(FONTCONFIG_CFLAGS) -DIMPROVED_FONT_RENDERING
+endif
+
 #In the non-OpenJDK mode we need to build T2K
 ifndef OPENJDK
 t2k:
@@ -150,8 +148,12 @@ else
   ifeq ($(USING_SYSTEM_FT_LIB), false)
     FREETYPE_LIB = $(LIB_LOCATION)/$(LIB_PREFIX)freetype.$(LIBRARY_SUFFIX).6
   endif
-  OTHER_LDLIBS += -L$(FREETYPE_LIB_PATH) -lfreetype
-endif 
+  OTHER_LDLIBS += -L$(FREETYPE_LIB_PATH) $(FT2_LIBS)
+endif
+
+ifeq ($(IMPROVED_FONT_RENDERING),true)
+OTHER_LDLIBS += $(FONTCONFIG_LIBS)
+endif
 
 library:: $(FREETYPE_LIB)
 
@@ -183,7 +185,7 @@ CXXFLAGS     += -DHEADLESS
 ifndef OPENJDK
   CPPFLAGS += -I$(CLOSED_SRC)/share/native/$(PKGDIR)/t2k
 else
-  CPPFLAGS += -I$(FREETYPE_HEADERS_PATH) -I$(FREETYPE_HEADERS_PATH)/freetype2
+  CPPFLAGS += $(FT2_CFLAGS)
 endif
 
 ifeq ($(PLATFORM), windows)
@@ -212,7 +214,8 @@ ifeq ($(PLATFORM), aix)
   LDFLAGS      += -L$(LIBDIR)/$(LIBARCH)/headless
   OTHER_LDLIBS += -G -lawt -lc $(LIBM) $(LIBCXX)
 else # PLATFORM is linux
- OTHER_LDLIBS  += -lawt $(LIBM) $(LIBCXX)
+  LDFLAGS      += -Xlinker --unresolved-symbols=ignore-all
+  OTHER_LDLIBS += -lawt $(LIBM) $(LIBCXX)
   ifeq ("$(CC_VER_MAJOR)", "3")
     OTHER_LDLIBS  += -Wl,-Bstatic -lgcc_eh -Wl,-Bdynamic
   endif                           

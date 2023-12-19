@@ -27,7 +27,7 @@
   
 # Some names are defined with LIBRARY inside the Defs.gmk file
 LIBRARY=$(DEMONAME)
-OBJDIR=$(TEMPDIR)/$(DEMONAME)
+OBJDIR=$(TEMPDIR)/$(DEMONAME)/$(OBJDIRNAME)
 
 # Input:
 #    DEMONAME           - name of the demo

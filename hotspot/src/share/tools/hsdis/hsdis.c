@@ -35,6 +35,8 @@
 #include <dis-asm.h>
 #include <inttypes.h>
 
+#include <string.h>
+
 #ifndef bool
 #define bool int
 #define true 1
@@ -368,6 +370,7 @@ static void parse_caller_options(struct hsdis_app_data* app_data, const char* ca
     }
     p = q;
   }
+  *iop = '\0';
 }
 
 static void print_help(struct hsdis_app_data* app_data,
@@ -409,14 +412,24 @@ static const char* native_arch_name() {
 #ifdef LIBARCH_i386
     res = "i386";
 #endif
+#ifdef LIBARCH_aarch64
+    res = "aarch64";
+#endif
 #ifdef LIBARCH_amd64
+#ifdef TARGET_ARCH_aarch64
+    res = "aarch64";
+#else
     res = "i386:x86-64";
+#endif
 #endif
 #ifdef LIBARCH_sparc
     res = "sparc:v8plusb";
 #endif
 #ifdef LIBARCH_sparcv9
     res = "sparc:v9b";
+#endif
+#ifdef LIBARCH_arm
+    res = "arm";
 #endif
 #ifdef LIBARCH_ppc64
     res = "powerpc:common64";

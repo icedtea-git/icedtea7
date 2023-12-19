@@ -103,6 +103,14 @@ vpath %.c   $(SHARE_SRC)/native/$(PKGDIR)/../java2d/pipe
 vpath %.cpp $(SHARE_SRC)/native/$(PKGDIR)/image
 vpath %.c   $(PLATFORM_SRC)/native/$(PKGDIR)/robot_child
 
+ifneq ($(SYSTEM_CUPS), true)
+vpath %.c   $(PLATFORM_SRC)/native/common/deps
+endif
+
+ifneq ($(SYSTEM_FONTCONFIG), true)
+vpath %.c   $(PLATFORM_SRC)/native/common/deps/fontconfig2
+endif
+
 #
 # Libraries to link in.
 #
@@ -180,7 +188,19 @@ endif
 # !HEADLESS
 
 OTHER_LDLIBS += $(JVMLIB) $(LIBCXX) \
-                -lawt $(LIBM) $(LIBDL)
+                -lawt $(LIBM)
+
+ifeq ($(SYSTEM_CUPS), true)
+  OTHER_LDLIBS += $(CUPS_LIBS)
+else
+  OTHER_LDLIBS += $(LIBDL)
+endif
+
+ifeq ($(SYSTEM_FONTCONFIG), true)
+  OTHER_LDLIBS += $(FONTCONFIG_LIBS)
+else
+  OTHER_LDLIBS += $(LIBDL)
+endif
 
 #
 # Sun CC with -Xa misdefines __STDC__ to 0 (zero).
@@ -193,7 +213,23 @@ endif
 #
 # Other extra flags needed for compiling.
 #
-CPPFLAGS += -I$(CUPS_HEADERS_PATH)
+ifdef CUPS_CFLAGS
+  CPPFLAGS += $(CUPS_CFLAGS)
+else
+  CPPFLAGS += -I$(CUPS_HEADERS_PATH)
+endif
+
+ifeq ($(SYSTEM_CUPS), true)
+  CPPFLAGS += -DUSE_SYSTEM_CUPS
+else
+  CPPFLAGS += -I$(PLATFORM_SRC)/native/common/deps
+endif
+
+ifeq ($(SYSTEM_FONTCONFIG), true)
+  CPPFLAGS += $(FONTCONFIG_CFLAGS) -DUSE_SYSTEM_FONTCONFIG
+else
+  CPPFLAGS += -I$(PLATFORM_SRC)/native/common/deps/fontconfig2
+endif
 
 ifndef HEADLESS
 CPPFLAGS += -I$(OPENWIN_HOME)/include 

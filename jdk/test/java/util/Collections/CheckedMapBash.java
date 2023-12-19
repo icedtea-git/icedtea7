@@ -26,6 +26,7 @@
  * @bug     4904067 5023830
  * @summary Unit test for Collections.checkedMap
  * @author  Josh Bloch
+ * @key randomness
  */
 
 import java.util.*;

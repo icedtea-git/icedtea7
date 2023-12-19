@@ -48,8 +48,12 @@ class PlatformPCSC {
 
     private final static String PROP_NAME = "sun.security.smartcardio.library";
 
-    private final static String LIB1 = "/usr/$LIBISA/libpcsclite.so";
-    private final static String LIB2 = "/usr/local/$LIBISA/libpcsclite.so";
+    private final static String LIB1 = "/usr/$LIBISA/libpcsclite.so.1";
+    private final static String LIB2 = "/usr/local/$LIBISA/libpcsclite.so.1";
+    private final static String LIB3 = "/usr/lib/$ARCH-linux-gnu/libpcsclite.so.1";
+    private final static String LIB4 = "/usr/lib/arm-linux-gnueabi/libpcsclite.so.1";
+    private final static String LIB5 = "/usr/lib/arm-linux-gnueabihf/libpcsclite.so.1";
+    private final static String LIB6 = "/usr/lib/$ARCH-kfreebsd-gnu/libpcsclite.so.1";
     private final static String PCSC_FRAMEWORK = "/System/Library/Frameworks/PCSC.framework/Versions/Current/PCSC";
 
     PlatformPCSC() {
@@ -76,26 +80,55 @@ class PlatformPCSC {
 
     // expand $LIBISA to the system specific directory name for libraries
     private static String expand(String lib) {
+        String s1, s2;
         int k = lib.indexOf("$LIBISA");
-        if (k == -1) {
-            return lib;
-        }
-        String s1 = lib.substring(0, k);
-        String s2 = lib.substring(k + 7);
-        String libDir;
-        if ("64".equals(System.getProperty("sun.arch.data.model"))) {
-            if ("SunOS".equals(System.getProperty("os.name"))) {
-                libDir = "lib/64";
+        if (k != -1) {
+            String libDir;
+            if ("64".equals(System.getProperty("sun.arch.data.model"))) {
+                if ("SunOS".equals(System.getProperty("os.name"))) {
+                    libDir = "lib/64";
+                } else {
+                    // assume Linux convention
+                    libDir = "lib64";
+                }
             } else {
-                // assume Linux convention
-                libDir = "lib64";
+                // must be 32-bit
+                libDir = "lib";
             }
-        } else {
-            // must be 32-bit
-            libDir = "lib";
+            lib = replace(k, lib, "$LIBISA", libDir);
         }
-        String s = s1 + libDir + s2;
-        return s;
+
+        k = lib.indexOf("$ARCH");
+        if (k != -1) {
+            String arch = System.getProperty("os.arch");
+            switch (arch) {
+            case "amd64":
+                arch = "x86_64";
+                break;
+            case "ppc":
+                arch = "powerpc";
+                break;
+            case "ppc64":
+                arch = "powerpc64";
+                break;
+            case "ppc64le":
+                arch = "powerpc64le";
+                break;
+            }
+            lib = replace(k, lib, "$ARCH", arch);
+        }
+
+        return lib;
+    }
+
+    private static String replace(int k, String text,
+                                  String template, String replacement) {
+        String s1, s2;
+
+        s1 = text.substring(0, k);
+        s2 = text.substring(k + template.length());
+
+        return s1 + replacement + s2;
     }
 
     private static String getLibraryName() throws IOException {
@@ -112,6 +145,26 @@ class PlatformPCSC {
         lib = expand(LIB2);
         if (new File(lib).isFile()) {
             // if LIB2 exists, use that
+            return lib;
+        }
+        lib = expand(LIB3);
+        if (new File(lib).isFile()) {
+            // if LIB3 exists, use that
+            return lib;
+        }
+        lib = LIB4; // Debian armel special case
+        if (new File(lib).isFile()) {
+            // if LIB4 exists, use that
+            return lib;
+        }
+        lib = LIB5; // Debian armhf special case
+        if (new File(lib).isFile()) {
+            // if LIB5 exists, use that
+            return lib;
+        }
+        lib = expand(LIB6);
+        if (new File(lib).isFile()) {
+            // if LIB6 exists, use that
             return lib;
         }
         lib = PCSC_FRAMEWORK;

@@ -53,6 +53,12 @@
 #include "thread_linux.inline.hpp"
 #include "utilities/events.hpp"
 #include "utilities/vmError.hpp"
+#ifdef COMPILER1
+#include "c1/c1_Runtime1.hpp"
+#endif
+#ifdef COMPILER2
+#include "opto/runtime.hpp"
+#endif
 
 address os::current_stack_pointer() {
   // return the address of the current function
@@ -114,12 +120,37 @@ frame os::fetch_frame_from_context(void* ucVoid) {
   return frame(NULL, NULL); // silence compile warnings
 }
 
+#ifdef HOTSPOT_ASM
+extern "C" int asm_check_null_ptr(ucontext_t *uc);
+extern int Thumb2_Install_Safepoint_PC(ucontext_t *uc, int magicBytes);
+#endif // HOTSPOT_ASM
+
 extern "C" JNIEXPORT int
 JVM_handle_linux_signal(int sig,
                         siginfo_t* info,
                         void* ucVoid,
                         int abort_if_unrecognized) {
   ucontext_t* uc = (ucontext_t*) ucVoid;
+
+#ifdef HOTSPOT_ASM
+  if (sig == SIGSEGV) {
+    // check to see if this was the result of a back edge safepoint check
+    if (os::is_poll_address((address)info->si_addr)) {
+      // check that this is a legitimate safepoint rather
+      // than any old illegal access to the polling page.
+      // if the the check code returns true it will patch
+      // the return address to enter the safepoint check code
+      // n.b. the offset into the page gives us twice the offset to
+      // the magic word in bytes
+      int magicByteOffset = ((address)info->si_addr - (address)os::get_polling_page()) / 2;
+      if (Thumb2_Install_Safepoint_PC(uc, magicByteOffset)) {
+	return true;
+      }
+    } else if (asm_check_null_ptr(uc)) {
+      return 1;
+    }
+  }
+#endif // HOTSPOT_ASM
 
   Thread* t = ThreadLocalStorage::get_thread_slow();
 
@@ -292,8 +323,16 @@ bool os::is_allocatable(size_t bytes) {
 
 ///////////////////////////////////////////////////////////////////////////////
 // thread stack
-
+#ifdef PPC
+#ifdef _LP64
+// Default for 64 bit must be at least 1600 K
+size_t os::Linux::min_stack_allowed = 1664 * K;
+#else
+size_t os::Linux::min_stack_allowed = 1152 * K;
+#endif
+#else
 size_t os::Linux::min_stack_allowed = 64 * K;
+#endif
 
 bool os::Linux::supports_variable_stack_size() {
   return true;
@@ -319,7 +358,7 @@ static void current_stack_region(address *bottom, size_t *size) {
   int res = pthread_getattr_np(pthread_self(), &attr);
   if (res != 0) {
     if (res == ENOMEM) {
-      vm_exit_out_of_memory(0, "pthread_getattr_np");
+      vm_exit_out_of_memory(0, OOM_MMAP_ERROR, "pthread_getattr_np");
     }
     else {
       fatal(err_msg("pthread_getattr_np failed with errno = %d", res));
@@ -422,6 +461,7 @@ extern "C" {
     value = *adr;
     return value;
   }
+
   intptr_t SafeFetchN(intptr_t *adr, intptr_t errValue) {
     intptr_t value = errValue;
     value = *adr;
@@ -508,7 +548,6 @@ extern "C" {
   }
 };
 #endif // !_LP64
-
 #ifndef PRODUCT
 void os::verify_stack_alignment() {
 }

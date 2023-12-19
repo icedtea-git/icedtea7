@@ -1034,7 +1034,7 @@ class JavaThread: public Thread {
   address last_Java_pc(void)                         { return _anchor.last_Java_pc(); }
 
   // Safepoint support
-#if defined(PPC64)
+#if (defined(PPC64) || defined(AARCH64))
   // Use membars when accessing volatile _thread_state. See
   // Threads::create_vm() for size checks.
   JavaThreadState thread_state() const           {
@@ -1698,6 +1698,9 @@ public:
   // Machine dependent stuff
 #ifdef TARGET_OS_ARCH_linux_x86
 # include "thread_linux_x86.hpp"
+#endif
+#ifdef TARGET_OS_ARCH_linux_aarch64
+# include "thread_linux_aarch64.hpp"
 #endif
 #ifdef TARGET_OS_ARCH_linux_sparc
 # include "thread_linux_sparc.hpp"

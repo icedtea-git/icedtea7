@@ -109,15 +109,47 @@ vpath %.c   $(SHARE_SRC)/native/sun/java2d/opengl
 vpath %.c   $(PLATFORM_SRC)/native/sun/java2d/opengl
 vpath %.c   $(PLATFORM_SRC)/native/sun/java2d/x11
 
-OTHER_LDLIBS = $(LIBM) -lawt -lXext -lX11 -lXrender $(LIBDL) \
+ifneq ($(SYSTEM_GIO), true)
+vpath %.c   $(PLATFORM_SRC)/native/common/deps/glib2
+endif
+
+ifneq ($(SYSTEM_GTK), true)
+vpath %.c   $(PLATFORM_SRC)/native/common/deps/gtk2
+endif
+
+ifneq ($(SYSTEM_CUPS), true)
+vpath %.c   $(PLATFORM_SRC)/native/common/deps
+endif
+
+ifneq ($(SYSTEM_FONTCONFIG), true)
+vpath %.c   $(PLATFORM_SRC)/native/common/deps/fontconfig2
+endif
+
+OTHER_LDLIBS = $(LIBM) -lawt -lXext -lX11 -lXrender -lXcomposite $(LIBDL) \
                    $(LDFLAGS_COMMON) $(AWT_RUNPATH) $(OTHER_LDFLAGS) -lXtst -lXi
+
+ifeq ($(SYSTEM_CUPS), true)
+  OTHER_LDLIBS += $(CUPS_LIBS)
+endif
+
+ifeq ($(SYSTEM_FONTCONFIG), true)
+  OTHER_LDLIBS += $(FONTCONFIG_LIBS)
+endif
+
+ifeq ($(SYSTEM_GIO), true)
+  OTHER_LDLIBS += $(GIO_LIBS)
+endif
 
 ifeq  ($(PLATFORM), solaris)
 CPPFLAGS += -DFUNCPROTO=15
 dummy := $(shell $(MKDIR) -p $(LIB_LOCATION))
 endif
 
-CPPFLAGS += -I$(CUPS_HEADERS_PATH)
+ifdef CUPS_CFLAGS
+  CPPFLAGS += $(CUPS_CFLAGS)
+else
+  CPPFLAGS += -I$(CUPS_HEADERS_PATH)
+endif
 
 CPPFLAGS += -DXAWT -DXAWT_HACK \
         -I$(TEMPDIR)/../../sun.awt/awt/CClassHeaders \
@@ -145,6 +177,30 @@ CPPFLAGS += -DXAWT -DXAWT_HACK \
         -I$(SHARE_SRC)/native/sun/awt \
         -I$(PLATFORM_SRC)/native/sun/awt
 
+ifeq ($(SYSTEM_GTK), true)
+  CPPFLAGS += $(GTK_CFLAGS) -DUSE_SYSTEM_GTK
+else
+  CPPFLAGS += -I$(PLATFORM_SRC)/native/common/deps/gtk2
+endif
+
+ifeq ($(SYSTEM_CUPS), true)
+  CPPFLAGS += -DUSE_SYSTEM_CUPS
+else
+  CPPFLAGS += -I$(PLATFORM_SRC)/native/common/deps
+endif
+
+ifeq ($(SYSTEM_FONTCONFIG), true)
+  CPPFLAGS += $(FONTCONFIG_CFLAGS) -DUSE_SYSTEM_FONTCONFIG
+else
+  CPPFLAGS += -I$(PLATFORM_SRC)/native/common/deps/fontconfig2
+endif
+
+ifeq ($(SYSTEM_GIO), true)
+  CPPFLAGS += $(GIO_CFLAGS) -DUSE_SYSTEM_GIO
+else
+  CPPFLAGS += -I$(PLATFORM_SRC)/native/common/deps/glib2
+endif
+
 ifeq ($(PLATFORM), linux)
   ifndef CROSS_COMPILE_ARCH
     # Allows for builds on Debian GNU Linux, X11 is in a different place 
@@ -157,6 +213,10 @@ ifeq ($(PLATFORM), linux)
     CPPFLAGS += -I$(OPENWIN_HOME)/include/X11/extensions \
                 -I$(OPENWIN_HOME)/include 
   endif
+endif
+
+ifeq ($(NATIVE_SUPPORT_DEBUG), true)
+  OTHER_CFLAGS += -DNATIVE_SUPPORT_DEBUG
 endif
 
 # We have some odd logic here because some Solaris 10 updates

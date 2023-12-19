@@ -99,6 +99,12 @@ public abstract class UNIXToolkit extends SunToolkit
     public boolean loadGTK() {
         synchronized (GTK_LOCK) {
             if (nativeGTKLoaded == null) {
+                AccessController.doPrivileged(new PrivilegedAction<Void>() {
+                    public Void run() {
+                        System.loadLibrary("javagtk");
+                        return null;
+                    }
+                });
                 boolean success = load_gtk();
                 nativeGTKLoaded = Boolean.valueOf(success);
             }

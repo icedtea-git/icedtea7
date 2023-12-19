@@ -55,6 +55,8 @@
  */
 
 /* defines for WIN32 platform *************************************************/
+#ifndef __P11_MD_H__
+#define __P11_MD_H__
 
 #include <windows.h>
 
@@ -96,3 +98,5 @@ struct ModuleData {
 
 };
 typedef struct ModuleData ModuleData;
+
+#endif

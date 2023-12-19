@@ -30,22 +30,29 @@ FILES_c = \
 	splashscreen_impl.c \
 	splashscreen_jpeg.c \
 	splashscreen_png.c \
-	splashscreen_sys.c \
-	png.c \
-	pngerror.c \
-	pngget.c \
-	pngmem.c  \
-	pngpread.c \
-	pngread.c \
-	pngrio.c \
-	pngrtran.c \
-	pngrutil.c \
-	pngset.c \
-	pngtrans.c \
-	dgif_lib.c \
-	gif_err.c \
-	gifalloc.c \
-	openbsd-reallocarray.c \
+	splashscreen_sys.c
+
+ifneq ($(SYSTEM_ZLIB),true)
+  FILES_c += \
+	compress.c \
+	deflate.c \
+	gzclose.c \
+	gzlib.c \
+	gzread.c \
+	gzwrite.c \
+	infback.c \
+	inffast.c \
+	inflate.c \
+	inftrees.c \
+	trees.c \
+	uncompr.c \
+	zadler32.c \
+	zcrc32.c \
+	zutil.c
+endif
+
+ifneq ($(SYSTEM_JPEG), true)
+FILES_c += \
 	jcomapi.c \
 	jdapimin.c \
 	jdapistd.c \
@@ -90,22 +97,27 @@ FILES_c = \
 	jfdctflt.c \
 	jfdctfst.c \
 	jfdctint.c
+endif
 
-ifneq ($(SYSTEM_ZLIB),true)
-  FILES_c += \
-	compress.c \
-	deflate.c \
-	gzclose.c \
-	gzlib.c \
-	gzread.c \
-	gzwrite.c \
-	infback.c \
-	inffast.c \
-	inflate.c \
-	inftrees.c \
-	trees.c \
-	uncompr.c \
-	zadler32.c \
-	zcrc32.c \
-	zutil.c
+ifneq ($(SYSTEM_PNG), true)
+FILES_c += \
+	png.c \
+	pngerror.c \
+	pngget.c \
+	pngmem.c  \
+	pngpread.c \
+	pngread.c \
+	pngrio.c \
+	pngrtran.c \
+	pngrutil.c \
+	pngset.c \
+	pngtrans.c
+endif
+
+ifneq ($(SYSTEM_GIF), true)
+FILES_c += \
+	dgif_lib.c \
+	gif_err.c \
+	gifalloc.c \
+	openbsd-reallocarray.c
 endif

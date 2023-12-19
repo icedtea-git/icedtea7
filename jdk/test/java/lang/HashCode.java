@@ -25,6 +25,7 @@
  * @test
  * @bug 4245470
  * @summary Test the primitive wrappers hashCode()
+ * @key randomness
  */
 
 import java.util.Random;

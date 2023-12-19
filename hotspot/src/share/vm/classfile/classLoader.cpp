@@ -288,11 +288,15 @@ void ClassPathZipEntry::contents_do(void f(const char* name, void* context), voi
 }
 
 LazyClassPathEntry::LazyClassPathEntry(char* path, const struct stat* st) : ClassPathEntry() {
-  _path = strdup(path);
+  _path = os::strdup_check_oom(path);
   _st = *st;
   _meta_index = NULL;
   _resolved_entry = NULL;
   _has_error = false;
+}
+
+LazyClassPathEntry::~LazyClassPathEntry() {
+  os::free((void*) _path);
 }
 
 bool LazyClassPathEntry::is_jar_file() {
@@ -431,7 +435,7 @@ void ClassLoader::setup_meta_index() {
         default:
         {
           if (!skipCurrentJar && cur_entry != NULL) {
-            char* new_name = strdup(package_name);
+            char* new_name = os::strdup_check_oom(package_name);
             boot_class_path_packages.append(new_name);
           }
         }

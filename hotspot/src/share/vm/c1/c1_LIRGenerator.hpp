@@ -247,6 +247,9 @@ class LIRGenerator: public InstructionVisitor, public BlockClosure {
   void do_NIOCheckIndex(Intrinsic* x);
   void do_FPIntrinsics(Intrinsic* x);
   void do_Reference_get(Intrinsic* x);
+#ifdef TARGET_ARCH_aarch64
+  void do_update_CRC32(Intrinsic* x);
+#endif
 
   void do_UnsafePrefetch(UnsafePrefetch* x, bool is_store);
 

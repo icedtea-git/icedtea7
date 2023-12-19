@@ -27,6 +27,7 @@
  * @run main/othervm ReadZip
  * @run main/othervm -Djdk.util.zip.ensureTrailingSlash=true ReadZip
  * @run main/othervm -Djdk.util.zip.ensureTrailingSlash=false ReadZip
+   @key randomness
  */
 
 import java.io.*;

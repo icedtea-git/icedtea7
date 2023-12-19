@@ -98,3 +98,9 @@ FILES_c = \
         AccelGlyphCache.c \
         CUPSfuncs.c
 
+
+ifneq ($(SYSTEM_CUPS), true)
+FILES_c += \
+        cups_fp.c
+endif
+

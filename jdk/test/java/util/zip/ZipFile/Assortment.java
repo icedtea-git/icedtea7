@@ -25,6 +25,7 @@
  * @bug 4770745 6234507
  * @summary test a variety of zip file entries
  * @author Martin Buchholz
+ * @key randomness
  */
 
 import java.util.*;

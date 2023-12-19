@@ -987,6 +987,6 @@ public class SctpMultiChannelImpl extends SctpMultiChannel
     static {
         IOUtil.load();   /* loads nio & net native libraries */
         java.security.AccessController.doPrivileged(
-                new sun.security.action.LoadLibraryAction("sctp"));
+                new sun.security.action.LoadLibraryAction("javasctp"));
     }
 }

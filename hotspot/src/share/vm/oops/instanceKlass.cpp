@@ -1167,6 +1167,21 @@ methodOop instanceKlass::uncached_lookup_method(Symbol* name, Symbol* signature)
   return NULL;
 }
 
+#ifdef ASSERT
+// search through class hierarchy and return true if this class or
+// one of the superclasses was redefined
+bool instanceKlass::has_redefined_this_or_super() const {
+  klassOop klass = as_klassOop();
+  while (klass != NULL) {
+    if (instanceKlass::cast(klass)->has_been_redefined()) {
+      return true;
+    }
+    klass = instanceKlass::cast(klass)->super();
+  }
+  return false;
+}
+#endif
+
 // lookup a method in all the interfaces that this class implements
 methodOop instanceKlass::lookup_method_in_all_interfaces(Symbol* name,
                                                          Symbol* signature) const {

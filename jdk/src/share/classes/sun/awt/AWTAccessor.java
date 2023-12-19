@@ -241,8 +241,8 @@ public final class AWTAccessor {
         AccessControlContext getAccessControlContext(Component comp);
 
         /**
-        * Revalidates the component synchronously.
-        */
+         * Revalidates the component synchronously.
+         */
         void revalidateSynchronously(Component comp);
 
     }

@@ -736,6 +736,11 @@ class instanceKlass: public Klass {
   // subclass/subinterface checks
   bool implements_interface(klassOop k) const;
 
+#ifdef ASSERT
+  // check whether this class or one of its superclasses was redefined
+  bool has_redefined_this_or_super() const;
+#endif
+
   // Access to the implementor of an interface.
   klassOop implementor() const
   {
