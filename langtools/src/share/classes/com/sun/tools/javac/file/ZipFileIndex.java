@@ -1165,9 +1165,5 @@ public class ZipFileIndex {
         protected ZipFormatException(String message) {
             super(message);
         }
-
-        protected ZipFormatException(String message, Throwable cause) {
-            super(message, cause);
-        }
     }
 }
