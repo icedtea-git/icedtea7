@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2005, 2011, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2005, 2026, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -28,6 +28,9 @@
 
 static gboolean gtk2_present = FALSE;
 
+gchar* (*fp_gtk_check_version)(guint required_major, guint required_minor,
+                               guint required_micro);
+
 gboolean gtk2_check_dlversion()
 {
     if (gtk2_present == TRUE) {
@@ -35,22 +38,22 @@ gboolean gtk2_check_dlversion()
         return TRUE;
     }
     void *lib = NULL;
-    
+
     lib = dlopen(GTK2_LIB_VERSIONED, RTLD_LAZY | RTLD_LOCAL);
     if (lib == NULL) {
       lib = dlopen(GTK2_LIB, RTLD_LAZY | RTLD_LOCAL);
       if (lib == NULL) {
-	return FALSE;
+        return FALSE;
       }
     }
-    
+
     fp_gtk_check_version = dlsym(lib, "gtk_check_version");
     /* Check for GTK 2.2+ */
     if (!fp_gtk_check_version(2, 2, 0)) {
       gtk2_present = TRUE;
     }
-    
+
     dlclose(lib);
-    
+
     return gtk2_present;
 }
