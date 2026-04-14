@@ -235,8 +235,9 @@ char* (*fp_pango_font_description_to_string)(
         const PangoFontDescription* fd);
 GtkSettings* (*fp_gtk_settings_get_default)();
 GtkSettings* (*fp_gtk_widget_get_settings)(GtkWidget *widget);
+GType        (*fp_gtk_widget_get_type)();
 GType        (*fp_gtk_border_get_type)();
-void (*fp_gtk_arrow_set)(GtkWidget* arrow,
+void (*fp_gtk_arrow_set)(GtkArrow* arrow,
                                 GtkArrowType arrow_type,
                                 GtkShadowType shadow_type);
 void (*fp_gtk_widget_size_request)(GtkWidget *widget,
@@ -538,6 +539,7 @@ gboolean gtk2_dlload()
             dl_symbol("gtk_settings_get_default");
         fp_gtk_widget_get_settings =
             dl_symbol("gtk_widget_get_settings");
+        fp_gtk_widget_get_type =  dl_symbol("gtk_widget_get_type");
         fp_gtk_border_get_type =  dl_symbol("gtk_border_get_type");
         fp_gtk_arrow_set = dl_symbol("gtk_arrow_set");
         fp_gtk_widget_size_request =

@@ -230,8 +230,9 @@ extern char* (*fp_pango_font_description_to_string)(
         const PangoFontDescription* fd);
 extern GtkSettings* (*fp_gtk_settings_get_default)();
 extern GtkSettings* (*fp_gtk_widget_get_settings)(GtkWidget *widget);
+extern GType        (*fp_gtk_widget_get_type)();
 extern GType        (*fp_gtk_border_get_type)();
-extern void (*fp_gtk_arrow_set)(GtkWidget* arrow,
+extern void (*fp_gtk_arrow_set)(GtkArrow* arrow,
                                 GtkArrowType arrow_type,
                                 GtkShadowType shadow_type);
 extern void (*fp_gtk_widget_size_request)(GtkWidget *widget,
@@ -417,6 +418,7 @@ extern void (*fp_gdk_threads_leave)(void);
 #define pango_font_description_to_string (*fp_pango_font_description_to_string)
 #define gtk_settings_get_default (*fp_gtk_settings_get_default)
 #define gtk_widget_get_settings (*fp_gtk_widget_get_settings)
+#define gtk_widget_get_type (*fp_gtk_widget_get_type)
 #define gtk_border_get_type (*fp_gtk_border_get_type)
 #define gtk_arrow_set (*fp_gtk_arrow_set)
 #define gtk_widget_size_request (*fp_gtk_widget_size_request)

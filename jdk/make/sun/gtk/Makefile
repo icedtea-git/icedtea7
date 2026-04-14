@@ -73,7 +73,7 @@ CPPFLAGS += -DXAWT -DXAWT_HACK \
         -I$(PLATFORM_SRC)/native/sun/awt
 
 ifeq ($(SYSTEM_GTK), true)
-  CPPFLAGS += $(GTK_CFLAGS) -DUSE_SYSTEM_GTK
+  CPPFLAGS += $(GTK_CFLAGS) -DUSE_SYSTEM_GTK -Wno-deprecated-declarations
 else
   CPPFLAGS += -I$(PLATFORM_SRC)/native/common/deps/gtk2
 endif

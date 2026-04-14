@@ -240,8 +240,8 @@ int gtk2_unload()
         g_object_unref (gtk2_black_pixmap);
         g_object_unref (gtk2_white_pixbuf);
         g_object_unref (gtk2_black_pixbuf);
-        gtk2_white_pixmap = gtk2_black_pixmap =
-            gtk2_white_pixbuf = gtk2_black_pixbuf = NULL;
+        gtk2_white_pixmap = gtk2_black_pixmap = NULL;
+        gtk2_white_pixbuf = gtk2_black_pixbuf = NULL;
     }
     gtk2_pixbuf_width = 0;
     gtk2_pixbuf_height = 0;
@@ -518,7 +518,7 @@ static GtkWidget* gtk2_get_arrow(GtkArrowType arrow_type, GtkShadowType shadow_t
     }
     arrow = gtk2_widgets[_GTK_ARROW_TYPE];
 
-    gtk_arrow_set (arrow, arrow_type, shadow_type);
+    gtk_arrow_set (GTK_ARROW(arrow), arrow_type, shadow_type);
     return arrow;
 }
 
@@ -869,7 +869,7 @@ static GtkWidget *gtk2_get_widget(WidgetType widget_type)
                     (NULL == gtk2_widgets[_GTK_SEPARATOR_TOOL_ITEM_TYPE]))
             {
                 gtk2_widgets[_GTK_SEPARATOR_TOOL_ITEM_TYPE] =
-                    gtk_separator_tool_item_new();
+                    GTK_WIDGET(gtk_separator_tool_item_new());
             }
             result = gtk2_widgets[_GTK_SEPARATOR_TOOL_ITEM_TYPE];
             break;
@@ -1526,8 +1526,8 @@ jobject gtk2_get_class_value(JNIEnv *env, WidgetType widget_type, jstring jkey)
     GValue value;
     value.g_type = 0;
 
-    GParamSpec* param = gtk_widget_class_find_style_property (
-                                    ((GTypeInstance*)gtk2_widget)->g_class, key);
+    GtkWidgetClass *klass = GTK_WIDGET_GET_CLASS(gtk2_widget);
+    GParamSpec* param = gtk_widget_class_find_style_property (klass, key);
     if( param )
     {
         g_value_init ( &value, param->value_type );

@@ -26,9 +26,15 @@
 #define __GTK_H__
 
 #define _G_TYPE_CIC(ip, gt, ct)       ((ct*) ip)
+#define _G_TYPE_IGC(ip, gt, ct)         ((ct*) (((GTypeInstance*) ip)->g_class))
 #define G_TYPE_CHECK_INSTANCE_CAST(instance, g_type, c_type)    (_G_TYPE_CIC ((instance), (g_type), c_type))
+#define G_TYPE_INSTANCE_GET_CLASS(instance, g_type, c_type)     (_G_TYPE_IGC ((instance), (g_type), c_type))
 #define GTK_TYPE_FILE_CHOOSER             (fp_gtk_file_chooser_get_type ())
+#define GTK_TYPE_WIDGET                   (fp_gtk_widget_get_type ())
+#define GTK_ARROW(obj)                  (G_TYPE_CHECK_INSTANCE_CAST ((obj), GTK_TYPE_ARROW, GtkArrow))
 #define GTK_FILE_CHOOSER(obj) (G_TYPE_CHECK_INSTANCE_CAST ((obj), GTK_TYPE_FILE_CHOOSER, GtkFileChooser))
+#define GTK_WIDGET(widget)                (G_TYPE_CHECK_INSTANCE_CAST ((widget), GTK_TYPE_WIDGET, GtkWidget))
+#define GTK_WIDGET_GET_CLASS(obj)         (G_TYPE_INSTANCE_GET_CLASS ((obj), GTK_TYPE_WIDGET, GtkWidgetClass))
 #define fp_g_signal_connect(instance, detailed_signal, c_handler, data) \
     fp_g_signal_connect_data ((instance), (detailed_signal), (c_handler), (data), NULL, (GConnectFlags) 0)
 #define G_CALLBACK(f) ((GCallback) (f))
@@ -516,6 +522,16 @@ typedef struct {
   const gchar *display_name;
   const gchar *mime_type;
 } GtkFileFilterInfo;
+
+typedef struct _GtkArrow       GtkArrow;
+
+struct _GtkArrow
+{
+  GtkMisc misc;
+
+  gint16 arrow_type;
+  gint16 shadow_type;
+};
 
 typedef gboolean (*GtkFileFilterFunc)(const GtkFileFilterInfo *filter_info,
     gpointer data);
