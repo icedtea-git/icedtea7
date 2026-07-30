@@ -303,12 +303,14 @@ protected:
 
   bool check_for_overflow(size_t request, const char* whence,
       AllocFailType alloc_failmode = AllocFailStrategy::EXIT_OOM) const {
+#ifndef __FreeBSD_kernel__ //FIXME
     if (UINTPTR_MAX - request < (uintptr_t)_hwm) {
       if (alloc_failmode == AllocFailStrategy::RETURN_NULL) {
         return false;
       }
       signal_out_of_memory(request, whence);
     }
+#endif
     return true;
  }
 

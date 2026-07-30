@@ -41,10 +41,17 @@
 #include "version_comp.h"
 #endif
 
-#if defined(__linux__) || defined(_ALLBSD_SOURCE)
+#if defined(__linux__) || defined(__GNU__) || defined(_ALLBSD_SOURCE)
 #include <pthread.h>
 #else
 #include <thread.h>
+#endif
+
+#ifndef MAXPATHLEN
+# define MAXPATHLEN 4096
+#endif
+#ifndef PATH_MAX
+# define PATH_MAX MAXPATHLEN
 #endif
 
 // We use our own dladdr() implementation on AIX since there is no dladdr.
@@ -444,7 +451,7 @@ CreateExecutionEnvironment(int *_argcp,
       runpath = getenv(LD_LIBRARY_PATH);
 #endif /* __sun */
 
-#if defined(__linux__)
+#if defined(__linux__) || defined(__GLIBC__)
       /*
        * On linux, if a binary is running as sgid or suid, glibc sets
        * LD_LIBRARY_PATH to the empty string for security purposes.  (In
@@ -834,7 +841,7 @@ error:
 jboolean
 GetApplicationHome(char *buf, jint bufsize)
 {
-#if defined(__linux__) || defined(_ALLBSD_SOURCE)
+#if defined(__linux__) || defined(__GLIBC__) || defined(__GNU__) || defined(_ALLBSD_SOURCE)
     char *execname = GetExecname();
     if (execname) {
         strncpy(buf, execname, bufsize-1);
@@ -1003,7 +1010,7 @@ SetExecname(char **argv)
             }
         }
     }
-#elif defined(__linux__)
+#elif defined(__linux__) || defined(__GNU__) || defined(__FreeBSD_kernel__)
     {
         const char* self = "/proc/self/exe";
         char buf[PATH_MAX+1];
@@ -1217,7 +1224,7 @@ get_cpuid(uint32_t arg,
 
 #endif /* __sun && i586 */
 
-#if (defined(__linux__) || defined(_ALLBSD_SOURCE)) && defined(i586)
+#if (defined(__linux__) || defined(__GNU__) || defined(_ALLBSD_SOURCE)) && defined(i586)
 
 /*
  * A utility method for asking the CPU about itself.
@@ -1461,7 +1468,7 @@ solaris_i586_ServerClassMachine(void) {
 
 #endif /* __sun && i586 */
 
-#if defined(__linux__) && defined(i586)
+#if (defined(__linux__) || defined(__GNU__)) && defined(i586)
 
 /* The definition of a server-class machine for linux-i586 */
 jboolean
@@ -1539,7 +1546,7 @@ ServerClassMachine(void) {
   result = solaris_sparc_ServerClassMachine();
 #elif defined(__sun) && defined(i586)
   result = solaris_i586_ServerClassMachine();
-#elif defined(__linux__) && defined(i586)
+#elif (defined(__linux__) || defined(__GNU__)) && defined(i586)
   result = linux_i586_ServerClassMachine();
 #elif defined(_ALLBSD_SOURCE) && defined(i586)
   result = bsd_i586_ServerClassMachine();
@@ -1893,7 +1900,7 @@ void SplashFreeLibrary() {
 int
 ContinueInNewThread(int (JNICALL *continuation)(void *), jlong stack_size, void * args) {
     int rslt;
-#if defined(__linux__) || defined(AIX) || defined(_ALLBSD_SOURCE)
+#if defined(__linux__) || defined(__GNU__) || defined(AIX) || defined(_ALLBSD_SOURCE)
     pthread_t tid;
     pthread_attr_t attr;
     pthread_attr_init(&attr);
@@ -1938,7 +1945,7 @@ ContinueInNewThread(int (JNICALL *continuation)(void *), jlong stack_size, void 
 
 void SetJavaLauncherPlatformProps() {
    /* Linux only */
-#ifdef __linux__
+#if defined(__linux__) || defined(__GNU__)
     const char *substr = "-Dsun.java.launcher.pid=";
     char *pid_prop_str = (char *)JLI_MemAlloc(strlen(substr) + MAX_PID_STR_SZ + 1);
     sprintf(pid_prop_str, "%s%d", substr, getpid());
