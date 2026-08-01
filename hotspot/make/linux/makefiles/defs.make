@@ -348,6 +348,9 @@ ifeq ($(ENABLE_FULL_DEBUG_SYMBOLS),1)
     endif
   endif
 endif
+# XXX Disable for now
+ADD_SA_BINARIES/x86   =
+
 ADD_SA_BINARIES/ppc   = 
 ADD_SA_BINARIES/ppc64 = 
 ADD_SA_BINARIES/ia64  = 
