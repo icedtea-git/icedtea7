@@ -50,6 +50,8 @@
 #endif
 #endif
 
+#undef JVMTI_TRACE
+
 #ifdef JVMTI_TRACE
 
 class JvmtiTrace : AllStatic {

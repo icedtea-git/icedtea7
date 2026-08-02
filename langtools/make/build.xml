@@ -247,7 +247,8 @@
     />
 
     <target name="build-all-classes" depends="build-bootstrap-javac,-create-import-jdk-stubs">
-        <build-classes includes="${javac.includes} ${javadoc.includes} ${doclets.includes} ${javah.includes} ${javap.includes} ${apt.includes}"/>
+        <build-classes includes="${javac.includes} ${javadoc.includes} ${doclets.includes} ${javah.includes} ${javap.includes} ${apt.includes}"
+                       java.home="/part3/git/icedtea/build/bootstrap/boot"/>
     </target>
 
     <!-- clean -->
@@ -658,11 +659,7 @@
 
     <target name="-create-import-jdk-stubs" depends="-def-genstubs" if="require.import.jdk.stubs">
         <mkdir dir="${build.genstubs.dir}"/>
-        <genstubs
-            srcdir="${import.jdk.src.dir}" destdir="${build.genstubs.dir}"
-            includes="${import.jdk.stub.files}"
-            fork="true" classpath="${build.toolclasses.dir}:${build.bootstrap.dir}/classes:${ant.core.lib}"
-        />
+        <genstubs/>
     </target>
 
 
@@ -851,8 +848,8 @@
     <target name="-def-pcompile">
         <mkdir dir="${build.toolclasses.dir}"/>
         <javac fork="true"
-               source="${boot.javac.source}"
-               target="${boot.javac.target}"
+               source="1.5"
+               target="1.5"
                executable="${boot.java.home}/bin/javac"
                srcdir="${make.tools.dir}/CompileProperties"
                destdir="${build.toolclasses.dir}/"
@@ -866,8 +863,8 @@
     <target name="-def-genstubs" depends="build-bootstrap-javac" if="require.import.jdk.stubs">
         <mkdir dir="${build.toolclasses.dir}"/>
         <javac fork="true"
-               source="${boot.javac.source}"
-               target="${boot.javac.target}"
+               source="1.5"
+               target="1.5"
                executable="${boot.java.home}/bin/javac"
                srcdir="${make.tools.dir}/GenStubs"
                destdir="${build.toolclasses.dir}/"
@@ -875,9 +872,19 @@
                includeantruntime="false">
             <compilerarg value="-Xbootclasspath/p:${build.bootstrap.dir}/classes"/>
         </javac>
-        <taskdef name="genstubs"
-                 classname="GenStubs$$Ant"
-                 classpath="${build.toolclasses.dir}:${build.bootstrap.dir}/classes:${ant.home}/lib/ant.jar"/>
+        <presetdef name="genstubs">
+            <java fork="true"
+                  taskname="genstubs"
+                  classname="GenStubs">
+                <bootclasspath path="${boot.java.home}/jre/lib/rt.jar"/>
+                <classpath path="${import.jdk.src.dir}/:${build.toolclasses.dir}/:${build.bootstrap.dir}/classes/"/>
+                <arg value="-s"/>
+                <arg file="${build.genstubs.dir}"/>
+                <arg value="-sourcepath"/>
+                <arg file="${import.jdk.src.dir}"/>
+                <arg line="${import.jdk.stub.classes}"/>
+            </java>
+        </presetdef>
     </target>
 
     <target name="-def-javadoc-tool" depends="-check-target.java.home">

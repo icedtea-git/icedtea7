@@ -535,7 +535,9 @@ const char* os::Posix::describe_sa_flags(int flags, char* buffer, size_t size) {
     { SA_RESETHAND, "SA_RESETHAND" },
     { SA_RESTART,   "SA_RESTART"   },
     { SA_SIGINFO,   "SA_SIGINFO"   },
+#ifndef __GNU__
     { SA_NOCLDWAIT, "SA_NOCLDWAIT" },
+#endif
     { SA_NODEFER,   "SA_NODEFER"   },
 #ifdef AIX
     { SA_ONSTACK,   "SA_ONSTACK"   },

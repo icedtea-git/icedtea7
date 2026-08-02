@@ -45,10 +45,10 @@ VPATH += $(Src_Dirs_V:%=%:)
 JvmtiGeneratedNames = \
         jvmtiEnv.hpp \
         jvmtiEnter.cpp \
-        jvmtiEnterTrace.cpp \
         jvmtiEnvRecommended.cpp \
         bytecodeInterpreterWithChecks.cpp \
         jvmti.h \
+        #XXX fails link jvmtiEnterTrace.cpp \
 
 JvmtiEnvFillSource = $(JvmtiSrcDir)/jvmtiEnvFill.java
 JvmtiEnvFillClass = $(JvmtiOutDir)/jvmtiEnvFill.class

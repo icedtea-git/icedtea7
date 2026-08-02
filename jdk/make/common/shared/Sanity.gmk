@@ -815,6 +815,7 @@ sane-cacerts:
 
 ifdef OPENJDK
   ifndef CROSS_COMPILE_ARCH
+   ifndef SKIP_FREETYPE_CHECK
     # The freetypecheck Makefile prints out "Failed" if not good enough
     $(TEMPDIR)/freetypeinfo: FRC
 	@$(prep-target)
@@ -827,6 +828,9 @@ ifdef OPENJDK
 	          " or higher is required. \n" \
 		  "`$(CAT) $<`  \n" >> $(ERROR_FILE) ; \
 	fi
+   else
+    sane-freetype:
+   endif
   else
     #do nothing  (cross-compiling)
     sane-freetype: 

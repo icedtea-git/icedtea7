@@ -140,7 +140,7 @@ if [ "${osname}" = SunOS ] ; then
 
   umask 002
 
-elif [ "${osname}" = Linux ] ; then
+elif [ "${osname}" = Linux ] || [ "${osname}" = GNU ]; then
   
   # System place where JDK installed images are stored?
   jdk_instances=/opt/java

@@ -155,7 +155,7 @@ public:
 <xsl:template match="value|transition_value|relation" mode="write-empty-setters">
   <xsl:param name="cls"/>
   <xsl:variable name="type" select="@type"/>
-  <xsl:variable name="wt" select="//primary_type[@symbol=$type]/@type"/>
+  <xsl:variable name="wt" select="/trace/types/primary_types/primary_type[@symbol=$type]/@type"/>
   <xsl:value-of select="concat('  void set_', @field, '(', $wt, ' value) { }')"/>
   <xsl:if test="position() != last()">
     <xsl:text>
@@ -192,7 +192,7 @@ public:
 
 <xsl:template match="value" mode="write-fields">
   <xsl:variable name="type" select="@type"/>
-  <xsl:variable name="wt" select="//primary_type[@symbol=$type]/@type"/>
+  <xsl:variable name="wt" select="/trace/types/primary_types/primary_type[@symbol=$type]/@type"/>
   <xsl:value-of select="concat('  ', $wt, ' _', @field, ';')"/>
   <xsl:if test="position() != last()">
     <xsl:text> 
@@ -209,7 +209,7 @@ public:
 <xsl:template match="value|transition_value|relation" mode="write-setters">
   <xsl:param name="cls"/>
   <xsl:variable name="type" select="@type"/>
-  <xsl:variable name="wt" select="//primary_type[@symbol=$type]/@type"/>
+  <xsl:variable name="wt" select="/trace/types/primary_types/primary_type[@symbol=$type]/@type"/>
   <xsl:value-of select="concat('  void set_', @field, '(', $wt, ' value) { this->_', @field, ' = value; }')"/>
   <xsl:if test="position() != last()">
     <xsl:text>
@@ -228,7 +228,6 @@ public:
 
 <xsl:template match="value" mode="write-data">
   <xsl:variable name="type" select="@type"/>
-  <xsl:variable name="wt" select="//primary_type[@symbol=$type]/@writetype"/>
   <xsl:choose>
     <xsl:when test="@type='TICKSPAN'">
       <xsl:value-of select="concat('    ts.print_val(&quot;', @label, '&quot;, _', @field, '.value());')"/>

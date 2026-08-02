@@ -164,11 +164,17 @@ endif
 # Windows should have OS predefined
 ifeq ($(OS),)
   OS   := $(shell uname -s)
+  ifeq ($(OS), GNU/kFreeBSD)
+    OS=Linux
+  endif
   ifneq ($(findstring BSD,$(OS)),)
     OS=bsd
   endif
   ifeq ($(OS), Darwin)
     OS=bsd
+  endif
+  ifeq ($(OS), GNU)
+    OS=Linux
   endif
   HOST := $(shell uname -n)
 endif

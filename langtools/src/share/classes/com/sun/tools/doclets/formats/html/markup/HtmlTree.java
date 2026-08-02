@@ -146,7 +146,7 @@ public class HtmlTree extends Content {
     }
 
     protected static String encodeURL(String url) {
-        byte[] urlBytes = url.getBytes(Charset.forName("UTF-8"));
+        byte[] urlBytes = url.getBytes();
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < urlBytes.length; i++) {
             int c = urlBytes[i];

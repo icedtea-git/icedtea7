@@ -1407,7 +1407,7 @@ bool Dependencies::is_concrete_root_method(methodOop uniqm, klassOop ctxk) {
     ctxk = implementor;
   }
   klassOop holder = uniqm->method_holder();
-  assert(!holder->is_interface(), "no default methods allowed");
+  assert(!holder->klass_part()->is_interface(), "no default methods allowed");
   assert(ctxk->klass_part()->is_subclass_of(holder) || holder->klass_part()->is_subclass_of(ctxk), "not related");
   return ctxk->klass_part()->is_subclass_of(holder);
 }
@@ -1508,7 +1508,7 @@ methodOop Dependencies::find_unique_concrete_method(klassOop ctxk, methodOop m) 
     // Found method doesn't override abstract root method.
     return NULL;
   }
-  assert(Dependencies::is_concrete_root_method(fm, ctxk) == Dependencies::is_concrete_method(m, ctxk), "mismatch");
+  assert(Dependencies::is_concrete_root_method(fm, ctxk) == Dependencies::is_concrete_method(m), "mismatch");
 #ifndef PRODUCT
   // Make sure the dependency mechanism will pass this discovery:
   if (VerifyDependencies && fm != NULL) {
