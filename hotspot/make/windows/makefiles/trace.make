@@ -64,7 +64,7 @@ TraceGeneratedFiles = $(TraceGeneratedFiles) \
 
 XSLT = $(QUIETLY) $(REMOTE) $(RUN_JAVA) -classpath $(JvmtiOutDir) jvmtiGen
 
-XML_DEPS = $(TraceSrcDir)/trace.xml $(TraceSrcDir)/tracetypes.xml \
+XML_DEPS = $(TraceSrcDir)/trace.xml \
     $(TraceSrcDir)/trace.dtd $(TraceSrcDir)/xinclude.mod
 
 !if EXISTS($(TraceAltSrcDir))
